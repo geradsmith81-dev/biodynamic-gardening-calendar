@@ -10,6 +10,19 @@ from zoneinfo import ZoneInfo, available_timezones
 
 import pandas as pd
 import streamlit as st
+import inspect
+
+
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
+# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
+# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
+_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
+
+
+def month_box(where, *args, **kwargs):
+    """where.selectbox(...) without typing, for month lists."""
+    return where.selectbox(*args, **kwargs, **_NO_TYPING)
+
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import biodyn_engine as be   # noqa: E402
@@ -177,7 +190,7 @@ with device.input_panel("Your settings: plants, task, dates, time zone"):
     today = datetime.now(tz).date()
     c1, c2 = st.columns(2)
     year = c1.number_input("Start year", 1850, 2147, today.year, step=1)
-    month = c2.selectbox("Start month", list(range(1, 13)), index=today.month - 1,
+    month = month_box(c2, "Start month", list(range(1, 13)), index=today.month - 1,
                          format_func=lambda m: calendar.month_name[m])
     n_months = st.slider("How many months to show", 1, 24, 3)
 
@@ -340,7 +353,7 @@ with tab2:
         months.append((y, m)); m += 1
         if m == 13:
             y, m = y + 1, 1
-    pick = st.selectbox("Month", months, format_func=lambda ym: f"{calendar.month_name[ym[1]]} {ym[0]}")
+    pick = month_box(st, "Month", months, format_func=lambda ym: f"{calendar.month_name[ym[1]]} {ym[0]}")
     if PHONE:
         how = st.radio("Show the month as", ["List", "Colour chart"], horizontal=True, key="month_as")
         if how == "List":
