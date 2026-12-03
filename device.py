@@ -9,44 +9,26 @@ With it on:
   * the month chart and the sky chart are drawn at phone size (the sky band in two halves);
   * tables show their most important columns only, as plain tables that wrap long text.
 Desktop screens are unchanged.
+
+KEY, PHONE_WORDS, detected(), phone() and input_panel() come from sharedcore/device.py; the help text of the
+switch and the list and table helpers below are this app's own.
 """
 import html
 
 import streamlit as st
 
-KEY = "phone_layout"
-PHONE_WORDS = ("mobi", "iphone", "ipod", "android")
+from sharedcore import device as _core
+from sharedcore.device import KEY, PHONE_WORDS, detected, input_panel, phone  # noqa: F401
 
 
-def detected():
-    """True when the browser identifies itself as a phone (or an Android tablet)."""
-    try:
-        ua = (st.context.headers.get("User-Agent") or "").lower()
-    except Exception:            # no browser (tests) or an old Streamlit
-        ua = ""
-    return any(w in ua for w in PHONE_WORDS)
-
-
-def phone():
-    if KEY not in st.session_state:
-        st.session_state[KEY] = detected()
-    return bool(st.session_state[KEY])
+_HELP = ("Fits the app to a phone or small tablet: settings in a panel at the top of the page, "
+         "lists in large text and charts drawn at phone size. It switches on by itself on phones "
+         "and Android tablets; on an iPad you can switch it on here.")
 
 
 def switch():
     """The sidebar switch. Call once per run, before anything consults phone()."""
-    phone()
-    st.sidebar.toggle("Phone layout", key=KEY,
-                      help="Fits the app to a phone or small tablet: settings in a panel at the top of the page, "
-                           "lists in large text and charts drawn at phone size. It switches on by itself on phones "
-                           "and Android tablets; on an iPad you can switch it on here.")
-
-
-def input_panel(label, expanded=False):
-    """Where the settings go: the sidebar on a computer, a fold-out panel at the top on a phone."""
-    if phone():
-        return st.expander(label, expanded=expanded, icon=":material/tune:")
-    return st.sidebar
+    _core.switch(help=_HELP)
 
 
 def where_inputs():

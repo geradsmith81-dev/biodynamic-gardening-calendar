@@ -1,0 +1,33 @@
+UPLOAD THESE FILES (read first)
+
+Upload everything in this folder to the GitHub repository biodynamic-gardening-calendar with "Add file" > "Upload files",
+including the folder "sharedcore", then reboot the app on share.streamlit.io.
+Full steps: "Biodynamic Gardening Calendar update - install steps.txt", part 2.
+
+Changed (6):
+    app.py
+    astrolabe.py
+    biodyn_engine.py
+    desktop.py
+    device.py
+    preparations.py
+New (16):
+    app_spec.py
+    sharedcore/PINNED.txt
+    sharedcore/__init__.py
+    sharedcore/appspec.py
+    sharedcore/atomic.py
+    sharedcore/bootstrap.py
+    sharedcore/compat.py
+    sharedcore/desktop.py
+    sharedcore/device.py
+    sharedcore/ics.py
+    sharedcore/integrity.py
+    sharedcore/launcher.py
+    sharedcore/locks.py
+    sharedcore/qr_code.py
+    sharedcore/share_window.pyw
+    sharedcore/ui.py
+Unchanged: the other files (included so the folder is complete).
+
+.streamlit/config.toml: no change in this update. The repository has no .streamlit/config.toml (2 Dec 2026) and none is needed for these fixes, so there is nothing to paste.

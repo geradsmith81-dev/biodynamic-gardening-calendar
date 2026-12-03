@@ -1,5 +1,5 @@
 """Biodynamic Gardening Calendar - Streamlit interface.
-Start with:  streamlit run app.py   (or double-click 'Start app.bat')."""
+Start with:  streamlit run app.py   (or double-click 'Start app.pyw')."""
 import calendar
 import html
 import os
@@ -10,21 +10,11 @@ from zoneinfo import ZoneInfo, available_timezones
 
 import pandas as pd
 import streamlit as st
-import inspect
-
-
-# Month lists open without the phone or tablet keyboard (user request, Dec 2026): filter_mode=None turns typing off in
-# the box, so the keyboard stays closed and the whole list can be scrolled. (Streamlit makes only lists of up to 10
-# items keyboard-free by itself.) An older Streamlit without filter_mode gets an ordinary box.
-_NO_TYPING = {'filter_mode': None} if 'filter_mode' in inspect.signature(st.selectbox).parameters else {}
-
-
-def month_box(where, *args, **kwargs):
-    """where.selectbox(...) without typing, for month lists."""
-    return where.selectbox(*args, **kwargs, **_NO_TYPING)
-
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Month lists open without the phone or tablet keyboard (user request, Dec 2026): sharedcore.ui.month_box passes
+# filter_mode=None to the selectbox, so the keyboard stays closed and the whole list can be scrolled.
+from sharedcore.ui import month_box  # noqa: E402
 import biodyn_engine as be   # noqa: E402
 import charts                # noqa: E402
 import device                # noqa: E402

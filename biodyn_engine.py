@@ -22,7 +22,7 @@ Agriculture Course):
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
 import numpy as np
@@ -32,6 +32,8 @@ from skyfield.api import Loader, load_constellation_map, load_constellation_name
 from skyfield.framelib import ecliptic_frame
 from skyfield.positionlib import position_of_radec
 from skyfield.searchlib import find_discrete, find_maxima, find_minima
+
+from sharedcore import ics
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 EPHEM_DIR = os.path.join(HERE, "ephem")
@@ -403,6 +405,7 @@ def moon_track(start: datetime, end: datetime, step_hours=6.0) -> pd.DataFrame:
 
 # --------------------------------------------------------------------------- calendar export
 def to_ics(windows: pd.DataFrame, title: str) -> str:
+    """The windows as an iCalendar file. TEXT values are escaped and long lines folded (RFC 5545, sharedcore.ics)."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Biodynamic Gardening Calendar//EN", "CALSCALE:GREGORIAN"]
     for k, w in windows.iterrows():
@@ -411,8 +414,8 @@ def to_ics(windows: pd.DataFrame, title: str) -> str:
                   f"DTSTAMP:{stamp}",
                   f"DTSTART:{w.start.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
                   f"DTEND:{w.end.astimezone(timezone.utc).strftime('%Y%m%dT%H%M%SZ')}",
-                  f"SUMMARY:{w.rating}: {title} ({w.organ} day)",
-                  f"DESCRIPTION:Moon in {w.constellations} (IAU)\\, {w.direction} Moon.",
+                  ics.text_prop("SUMMARY", f"{w.rating}: {title} ({w.organ} day)"),
+                  ics.text_prop("DESCRIPTION", f"Moon in {w.constellations} (IAU), {w.direction} Moon."),
                   "END:VEVENT"]
     lines.append("END:VCALENDAR")
-    return "\r\n".join(lines) + "\r\n"
+    return ics.serialize(lines)

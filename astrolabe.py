@@ -10,7 +10,7 @@ Positions are geocentric apparent (as in the rest of the app); above/below the h
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 
 import numpy as np
 from matplotlib.figure import Figure

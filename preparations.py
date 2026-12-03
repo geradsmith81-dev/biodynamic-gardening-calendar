@@ -13,7 +13,6 @@ practice and are labelled as such in the 'practice' and 'source' columns.
 """
 from __future__ import annotations
 
-import os
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
 
@@ -23,6 +22,7 @@ from skyfield.api import wgs84
 from skyfield.almanac import find_risings, find_settings
 
 import biodyn_engine as be
+from sharedcore import ics
 
 STEP_MIN = 10
 MONTH_ABBR = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -274,17 +274,19 @@ def period_dates(p) -> str:
 
 
 def to_ics(items, prep_label: str) -> str:
-    """items: list of (task, windows DataFrame). Best windows only."""
+    """items: list of (task, windows DataFrame). Best windows only. TEXT values are escaped and long lines
+    folded (RFC 5545, sharedcore.ics)."""
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Biodynamic Gardening Calendar//EN", "CALSCALE:GREGORIAN"]
     k = 0
     for task, w in items:
         for r in w[w.rating == "Best"].itertuples():
             k += 1
-            desc = f"Moon in {r.constellations} (IAU)\\, {r.direction} Moon." + (f" {r.note}." if r.note else "")
+            desc = f"Moon in {r.constellations} (IAU), {r.direction} Moon." + (f" {r.note}." if r.note else "")
             lines += ["BEGIN:VEVENT", f"UID:prep-{r.start.strftime('%Y%m%dT%H%M%S')}-{k}@houseplant-calendar",
                       f"DTSTAMP:{stamp}", f"DTSTART:{r.start.astimezone(timezone.utc):%Y%m%dT%H%M%SZ}",
                       f"DTEND:{r.end.astimezone(timezone.utc):%Y%m%dT%H%M%SZ}",
-                      f"SUMMARY:{prep_label}: {task}".replace(",", "\\,"), f"DESCRIPTION:{desc}", "END:VEVENT"]
+                      ics.text_prop("SUMMARY", f"{prep_label}: {task}"), ics.text_prop("DESCRIPTION", desc),
+                      "END:VEVENT"]
     lines.append("END:VCALENDAR")
-    return "\r\n".join(lines) + "\r\n"
+    return ics.serialize(lines)
